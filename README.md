@@ -172,7 +172,13 @@ sudo "build/hip-local/$ARCH/d256/read" --local "$GPU" 0 1 "$BLOCK" output.bin
 
 For writes, use `write --local "$GPU" 0 1 "$BLOCK" input.bin` with a 4096-byte input file. With DRAM staging, closing a link makes its QID reusable once the queue resets successfully.
 
-For HBM staging, build with `make target-hbm-hip TRANSPORT=local` and load the module with `hbm=1`. Run `target/target_hbm_hip "$GPU" 0 1` in a separate terminal and wait for `HBM READY`. Use the same GPU for the owner and the local link. Close the link before [stopping the target](#restore-an-exclusive-ssd). Reinitialize the target before reusing an HBM QID. See [HIP memory requirements](API_IOLINK.md#hip).
+For HBM staging, build with `make target-hbm-hip TRANSPORT=local` and load the module with `hbm=1`. Start the fine-grained HBM owner in a separate terminal and wait for `HBM READY`.
+
+```sh
+sudo env HSA_FORCE_FINE_GRAIN_PCIE=1 target/target_hbm_hip "$GPU" 0 1
+```
+
+Use the same GPU for the owner and the local link. Close the link before [stopping the target](#restore-an-exclusive-ssd). Reinitialize the target before reusing an HBM QID. See [HIP memory requirements](API_IOLINK.md#hip).
 
 #### RoCE
 

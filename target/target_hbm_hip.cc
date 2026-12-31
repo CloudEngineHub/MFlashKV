@@ -123,7 +123,8 @@ int main(int argc, char** argv) {
             }
             const size_t bytes = MFLASHKV_HBM_BYTES(depth);
             const size_t queue_bytes = MFLASHKV_QUEUE_BYTES(depth);
-            if (!hip_ok(hipMalloc(&buffers[i], bytes), "hipMalloc") ||
+            if (!hip_ok(hipExtMallocWithFlags(&buffers[i], bytes, hipDeviceMallocFinegrained),
+                        "allocate fine-grained HBM") ||
                 !hip_ok(hipMemset(buffers[i], 0, queue_bytes), "initialize SQ/CQ") ||
                 !hip_ok(
                     hipMemset(static_cast<char*>(buffers[i]) + queue_bytes, 0xa5, MFLASHKV_DATA_BYTES(depth)),

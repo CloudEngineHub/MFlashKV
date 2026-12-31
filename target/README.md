@@ -30,7 +30,7 @@ A trusted initiator with `CAP_SYS_RAWIO` claims one QID per open file. In Exclus
 
 With DRAM staging, the target maps all data slots in order into one virtual address range. CUDA registers that range once per link and maps the queues separately. HIP does the same with `hipHostRegister`.
 
-For HIP HBM, the owner sizes each allocation for its QID. The HIP IPC handle and DMA-BUF must refer to the same start address. The owner rejects a nonzero DMA-BUF offset. The target accepts trailing allocation padding and uses only the queue and data ranges for that depth.
+The HIP owner allocates fine-grained GPU memory for each QID's SQ, CQ and data slots with `hipDeviceMallocFinegrained`. Start the owner with `HSA_FORCE_FINE_GRAIN_PCIE=1` for PCIe peer DMA, as in the [HIP example](../README.md#local-nvme). The HIP IPC handle and DMA-BUF must refer to the same start address. The owner rejects a nonzero DMA-BUF offset. The target accepts trailing allocation padding and uses only the queue and data ranges for that depth.
 
 ### Shared mode
 
@@ -64,7 +64,7 @@ For the verbs target, both `target_ctl prepare` and `target_ctl query` create en
 
 ### Verbs target with HBM
 
-For GPU-backed queues and slots, build with `make target-hbm` and add `hbm=1` when loading the module. Run `target/target_hbm "$TARGET_GPU" 0 1` for QID 1 or omit the QID list to select all initialized queues on controller 0. Wait for `HBM READY` before opening the links. Local HBM access uses CUDA IPC on that GPU. For an AMD GPU, build with `make target-hbm-hip` and run `target/target_hbm_hip` with the same arguments; local access then uses HIP IPC. A DMA-BUF supplied without an IPC handle can serve a RoCE QID. If HBM queue creation times out or receives a mismatched admin completion, stop and reinitialize that controller before creating another queue on it.
+For GPU-backed queues and slots, build with `make target-hbm` and add `hbm=1` when loading the module. Run `target/target_hbm "$TARGET_GPU" 0 1` for QID 1 or omit the QID list to select all initialized queues on controller 0. Wait for `HBM READY` before opening the links. Local HBM access uses CUDA IPC on that GPU. For an AMD GPU, build with `make target-hbm-hip` and run `HSA_FORCE_FINE_GRAIN_PCIE=1 target/target_hbm_hip` with the same arguments. Local access then uses HIP IPC. A DMA-BUF supplied without an IPC handle can serve a RoCE QID. If HBM queue creation times out or receives a mismatched admin completion, stop and reinitialize that controller before creating another queue on it.
 
 ## Ascend / URMA
 
