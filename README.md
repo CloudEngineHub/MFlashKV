@@ -184,7 +184,7 @@ Use the same GPU for the owner and the local link. Close the link before [stoppi
 
 The [read](examples/hip/read.cc) and [write](examples/hip/write.cc) examples use the same remote verbs target as CUDA. The SSD host requires an `mlx5` NIC. On the initiator, the [HIP backend](https://github.com/MiniMax-AI/MFlashKV/pull/8) was tested with `mlx5` on hardware and `ionic` in emulation.
 
-1. On the initiator, build rocm-xio with the provider for the local NIC. For `mlx5`, use [`7c40284`](https://github.com/ROCm/rocm-xio/pull/243) or later. Set `ROCM_XIO` to the root of the built tree. `XIO` defaults to `~/rocm-xio` and the provider defines are read from its `build/CMakeCache.txt`. `ARCH` defaults to `native` and takes a space-separated list of GPU architectures. The defaults and `DEPTH=256` put `libmflashkv_hip.a`, `read` and `write` in `build/hip/native/d256/`.
+1. On the initiator, build rocm-xio with the provider for the local NIC. We recommend [`0a7c944`](https://github.com/ROCm/rocm-xio/commit/0a7c94415e6a3f0b6097eda15008c25eb831a473) or later. This revision includes the `mlx5` fix and fetches NVMe headers from Linux v6.11 by default. Set `ROCM_XIO` to the root of the built tree. `XIO` defaults to `~/rocm-xio` and the provider defines are read from its `build/CMakeCache.txt`. `ARCH` defaults to `native` and takes a space-separated list of GPU architectures. The defaults and `DEPTH=256` put `libmflashkv_hip.a`, `read` and `write` in `build/hip/native/d256/`.
 
    ```sh
    make -j hip XIO="$ROCM_XIO" DEPTH=256
